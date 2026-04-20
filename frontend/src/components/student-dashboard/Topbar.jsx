@@ -1,0 +1,102 @@
+'use client';
+
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { Bell, Menu, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+
+import { useAuth } from '@/hooks/useAuth';
+import { facultyService } from '@/services/facultyService';
+
+export default function Topbar({ onMenuClick, collapsed, onCollapseToggle }) {
+  const router = useRouter();
+  const { user, logout } = useAuth();
+  const [searchText, setSearchText] = useState('');
+  const [profileOpen, setProfileOpen] = useState(false);
+
+  const onSearchKeyDown = async (event) => {
+    if (event.key !== 'Enter') return;
+    if (!searchText.trim()) return;
+    if (user?.role !== 'faculty' && user?.role !== 'admin' && user?.role !== 'superadmin') return;
+
+    try {
+      const data = await facultyService.search(searchText.trim());
+      const base = `/${user?.role || 'student'}`;
+      if ((data.courses || []).length > 0) {
+        router.push(`${base}/courses`);
+        return;
+      }
+      if ((data.exams || []).length > 0) {
+        router.push(`${base}/exams`);
+        return;
+      }
+      if ((data.assignments || []).length > 0) {
+        router.push(`${base}/courses`);
+        return;
+      }
+      if ((data.students || []).length > 0 && (user?.role === 'admin' || user?.role === 'superadmin')) {
+        router.push(`/${user.role}/users`);
+      }
+    } catch {
+      // Keep UI behavior stable on search failures.
+    }
+  };
+
+  return (
+    <header className="sticky top-0 z-20 flex h-[70px] min-w-0 items-center justify-between border-b border-border bg-card/70 px-6 backdrop-blur-sm">
+      <div className="flex min-w-0 items-center gap-3">
+        <button
+          suppressHydrationWarning
+          className="grid h-9 w-9 place-items-center rounded-lg border border-border bg-[#111a2d] text-gray-200 lg:hidden"
+          onClick={onMenuClick}
+        >
+          <Menu size={16} />
+        </button>
+
+        <button
+          suppressHydrationWarning
+          className="hidden h-9 w-9 place-items-center rounded-lg border border-border bg-[#111a2d] text-gray-200 transition-colors hover:bg-white/5 lg:grid"
+          onClick={onCollapseToggle}
+          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        >
+          {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
+        </button>
+
+        <div className="hidden items-center md:flex">
+          <input
+            suppressHydrationWarning
+            placeholder="Search anything..."
+            value={searchText}
+            onChange={(e) => setSearchText(e.target.value)}
+            onKeyDown={onSearchKeyDown}
+            className="h-9 w-64 rounded-lg border border-border bg-[#10192b] px-3 text-sm text-gray-200 outline-none placeholder:text-gray-500"
+          />
+        </div>
+      </div>
+
+      <div className="flex min-w-0 items-center gap-3">
+        <button suppressHydrationWarning className="relative grid h-9 w-9 place-items-center rounded-lg border border-border bg-[#111a2d] text-gray-200">
+          <Bell size={16} />
+          <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-primary" />
+        </button>
+
+        <div className="relative min-w-0 text-right">
+          <button suppressHydrationWarning className="min-w-0 text-right" onClick={() => setProfileOpen((prev) => !prev)}>
+            <p className="truncate text-sm font-semibold text-foreground">{user?.name || 'Arjun Sharma'}</p>
+            <p className="truncate text-xs uppercase tracking-[0.08em] text-gray-400">{user?.role || 'student'}</p>
+          </button>
+
+          {profileOpen && (
+            <div className="absolute right-0 top-[calc(100%+8px)] z-30 w-36 rounded-lg border border-white/10 bg-[#0b152a] p-1 text-left">
+              <button className="w-full rounded-md px-3 py-2 text-xs text-gray-200 hover:bg-white/5" onClick={() => router.push(`/${user?.role || 'student'}/dashboard`)}>
+                Profile
+              </button>
+              <button className="w-full rounded-md px-3 py-2 text-xs text-red-300 hover:bg-white/5" onClick={logout}>
+                Logout
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+}

@@ -1,0 +1,150 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
+@import 'react-datepicker/dist/react-datepicker.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 222 47% 6%;
+  --foreground: 210 40% 95%;
+  --card: 222 44% 9%;
+  --primary: 174 72% 50%;
+  --secondary: 222 30% 16%;
+  --muted: 222 30% 14%;
+  --border: 222 30% 18%;
+  --success: 152 60% 45%;
+  --warning: 38 92% 55%;
+  --info: 210 80% 55%;
+  --destructive: 0 72% 55%;
+  --font-display: 'Space Grotesk';
+  --font-body: 'Inter';
+}
+
+* {
+  border-color: hsl(var(--border));
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+html,
+body {
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: var(--font-body), sans-serif;
+  min-height: 100%;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-display), sans-serif;
+}
+
+.glass-card {
+  background: linear-gradient(135deg, hsla(210, 40%, 95%, 0.05), hsla(210, 40%, 95%, 0.02));
+  backdrop-filter: blur(12px);
+  border: 1px solid hsl(var(--border));
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, hsl(174 72% 50%), hsl(190 80% 45%));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.page-shell {
+  @apply rounded-2xl border border-border bg-card p-4 md:p-6;
+}
+
+.sidebar-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  scroll-behavior: smooth;
+}
+
+.sidebar-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.main-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  scroll-behavior: smooth;
+}
+
+.main-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.saas-datepicker-popper {
+  z-index: 70;
+}
+
+.saas-datepicker-calendar.react-datepicker {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #0b152a;
+  color: #e2e8f0;
+  border-radius: 0.75rem;
+  box-shadow: 0 20px 35px rgba(0, 0, 0, 0.35);
+  font-family: var(--font-body), sans-serif;
+}
+
+.saas-datepicker-calendar .react-datepicker__header {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: #0f1d35;
+}
+
+.saas-datepicker-calendar .react-datepicker__current-month,
+.saas-datepicker-calendar .react-datepicker-time__header,
+.saas-datepicker-calendar .react-datepicker-year-header {
+  color: #f8fafc;
+  font-weight: 600;
+}
+
+.saas-datepicker-calendar .react-datepicker__day,
+.saas-datepicker-calendar .react-datepicker__day-name,
+.saas-datepicker-calendar .react-datepicker__time-name {
+  color: #cbd5e1;
+}
+
+.saas-datepicker-calendar .react-datepicker__day:hover,
+.saas-datepicker-calendar .react-datepicker__time-list-item:hover {
+  background: rgba(45, 212, 191, 0.18);
+}
+
+.saas-datepicker-calendar .react-datepicker__day--selected,
+.saas-datepicker-calendar .react-datepicker__day--in-range,
+.saas-datepicker-calendar .react-datepicker__time-list-item--selected {
+  background: rgba(45, 212, 191, 0.3);
+  color: #ecfeff;
+}
+
+.saas-datepicker-calendar .react-datepicker__time-container {
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.saas-datepicker-calendar .react-datepicker__time-list {
+  background: #0b152a;
+}
