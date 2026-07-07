@@ -2,7 +2,6 @@
 
 import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
-import { CampusChatbot } from './CampusChatbot';
 
 export function AppShell({ children }) {
   return (
@@ -12,7 +11,6 @@ export function AppShell({ children }) {
         <Topbar />
         <main className="main-scroll flex-1 overflow-y-auto p-4 md:p-6">{children}</main>
       </div>
-      <CampusChatbot />
     </div>
   );
 }

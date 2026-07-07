@@ -6,42 +6,21 @@ import { GraduationCap } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 
 export default function LoginPage() {
-  const [role, setRole] = useState(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const { login } = useAuth();
 
-  const onRole = (next) => {
-    setRole(next);
-    setError('');
-
-    if (next === 'student') {
-      setEmail('savan@test.com');
-      setPassword('12345678');
-      return;
-    }
-
-    setEmail('');
-    setPassword('');
-  };
-
   const submit = async (e) => {
     e.preventDefault();
-    if (!role) {
-      setError('Please select a role');
-      return;
-    }
 
     setLoading(true);
     setError('');
     try {
-      await login(email, password, role.toLowerCase());
+      await login(email, password);
     } catch (err) {
-      const message = err?.response?.status === 403
-        ? 'Access denied. Please login with correct role.'
-        : err?.response?.data?.message || 'Login failed. Please check your credentials.';
+      const message = err?.response?.data?.message || 'Login failed. Please check your credentials.';
       setError(message);
     }
     setLoading(false);
@@ -96,21 +75,6 @@ export default function LoginPage() {
             <p className="text-sm text-gray-400">Sign in to your portal account</p>
           </header>
 
-          <div className="grid grid-cols-2 gap-2">
-            {['student', 'faculty', 'admin', 'superadmin'].map((item) => (
-              <button
-                key={item}
-                type="button"
-                onClick={() => onRole(item)}
-                className={`rounded-lg border px-3 py-2 text-xs uppercase tracking-wider ${
-                  role === item ? 'border-primary bg-primary/20 text-primary' : 'border-border bg-muted text-gray-300'
-                }`}
-              >
-                {item}
-              </button>
-            ))}
-          </div>
-
           <input
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -129,7 +93,7 @@ export default function LoginPage() {
             {loading ? 'Signing In...' : 'Sign In'}
           </button>
           {error && <p className="text-xs text-red-400">{error}</p>}
-          <p className="text-xs text-gray-400">Demo: choose role and click sign in.</p>
+          <p className="text-xs text-gray-400">Use your university credentials to sign in.</p>
         </form>
       </section>
     </div>

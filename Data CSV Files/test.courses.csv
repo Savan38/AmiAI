@@ -1,0 +1,6 @@
+_id,code,name,department,credits,facultyId,schedule,room,active,__v,createdAt,updatedAt,semester,title,faculty,students[0]
+69dea4c241742e02f80d510f,CS301,Data Structures & Algorithms,MCA,4,69de92dfe036645d5a6abb90,Tue 03:30-05:00,LH-105,true,0,2026-04-14T20:34:10.742Z,2026-04-20T20:37:03.685Z,3,Data Structures & Algorithms,69de92dfe036645d5a6abb90,69e1333ba0820e2869f3ee54
+69dea4c241742e02f80d5111,CS303,Operating Systems,MCA,3,69de92dfe036645d5a6abb90,Tue 10:00-11:30,LH-201,true,0,2026-04-14T20:34:10.742Z,2026-04-20T20:37:51.889Z,3,Operating Systems,,
+69dea4c241742e02f80d5110,CS302,Database Management Systems,MCA,4,69de92dfe036645d5a6abb90,Tue 02:00-03:00,LH-204,true,0,2026-04-14T20:34:10.742Z,2026-04-20T20:37:15.546Z,3,Database Management Systems,,
+69e684d1f2f3f923d36236be,CS310,PHP with MySQL,MCA,3,69de92dfe036645d5a6abb90,Tue 03:00-04:00,512,true,0,2026-04-20T19:56:01.516Z,2026-04-20T20:36:05.119Z,3,PHP with MySQL,69de92dfe036645d5a6abb90,
+69e68d2252613ae9d7695344,MC505,MAC Lab,MCA,4,69de92dfe036645d5a6abb90,Tue 01:00-02:00,512,true,0,2026-04-20T20:31:30.077Z,2026-04-20T20:31:30.077Z,3,MAC Lab,69de92dfe036645d5a6abb90,

@@ -163,7 +163,7 @@ export default function Sidebar({ collapsed, mobileOpen, onClose }) {
         } ${
           active
             ? 'bg-cyan-500/10 text-cyan-400'
-            : 'text-gray-300 hover:bg-white/5 hover:text-gray-100'
+            : 'text-slate-700 hover:bg-gray-100 hover:text-slate-900 dark:text-gray-300 dark:hover:bg-white/5 dark:hover:text-gray-100'
         }`}
         onClick={mobile ? onClose : undefined}
       >
@@ -171,7 +171,7 @@ export default function Sidebar({ collapsed, mobileOpen, onClose }) {
         <span className={`${isCollapsed ? 'hidden' : 'block'} truncate`}>{item.label}</span>
 
         {isCollapsed && (
-          <span className="pointer-events-none absolute left-[calc(100%+10px)] top-1/2 z-50 -translate-y-1/2 whitespace-nowrap rounded-md border border-white/10 bg-[#0b1324] px-2 py-1 text-xs text-gray-100 opacity-0 shadow-xl transition-opacity duration-200 group-hover:opacity-100">
+          <span className="pointer-events-none absolute left-[calc(100%+10px)] top-1/2 z-50 -translate-y-1/2 whitespace-nowrap rounded-md border border-gray-200 bg-white px-2 py-1 text-xs text-slate-900 opacity-0 shadow-xl transition-opacity duration-200 group-hover:opacity-100 dark:border-white/10 dark:bg-[#0b1324] dark:text-gray-100">
             {item.label}
           </span>
         )}
@@ -182,7 +182,7 @@ export default function Sidebar({ collapsed, mobileOpen, onClose }) {
   const renderSignOutButton = (isCollapsed = false, mobile = false) => (
     <button
       suppressHydrationWarning
-      className={`group relative flex items-center rounded-lg border border-red-400/30 bg-red-500/10 py-2.5 text-sm text-red-300 transition-colors hover:bg-red-500/20 ${
+      className={`group relative flex items-center rounded-lg border border-red-300 bg-red-50 py-2.5 text-sm text-red-600 transition-colors hover:bg-red-100 dark:border-red-400/30 dark:bg-red-500/10 dark:text-red-300 dark:hover:bg-red-500/20 ${
         isCollapsed ? 'justify-center px-2' : 'justify-center gap-2 px-3'
       }`}
       onClick={async () => {
@@ -193,7 +193,7 @@ export default function Sidebar({ collapsed, mobileOpen, onClose }) {
       <span className={isCollapsed ? 'hidden' : 'block'}>Sign Out</span>
 
       {isCollapsed && !mobile && (
-        <span className="pointer-events-none absolute left-[calc(100%+10px)] top-1/2 z-50 -translate-y-1/2 whitespace-nowrap rounded-md border border-white/10 bg-[#0b1324] px-2 py-1 text-xs text-gray-100 opacity-0 shadow-xl transition-opacity duration-200 group-hover:opacity-100">
+        <span className="pointer-events-none absolute left-[calc(100%+10px)] top-1/2 z-50 -translate-y-1/2 whitespace-nowrap rounded-md border border-gray-200 bg-white px-2 py-1 text-xs text-slate-900 opacity-0 shadow-xl transition-opacity duration-200 group-hover:opacity-100 dark:border-white/10 dark:bg-[#0b1324] dark:text-gray-100">
           Sign Out
         </span>
       )}
@@ -203,13 +203,13 @@ export default function Sidebar({ collapsed, mobileOpen, onClose }) {
   return (
     <>
       <aside
-        className={`hidden h-screen flex-shrink-0 bg-[#020617] transition-all duration-300 ease-in-out lg:block ${
+        className={`hidden h-screen flex-shrink-0 border-r border-gray-200 bg-white transition-all duration-300 ease-in-out dark:border-white/10 dark:bg-[#020617] lg:block ${
           collapsed ? 'w-16' : 'w-64'
         }`}
       >
         <div className="flex h-full flex-col justify-between py-5">
           <div className="sidebar-scroll overflow-y-auto px-3">
-            <div className={`mb-6 border-b border-white/10 pb-4 ${collapsed ? 'px-0' : 'px-1'}`}>
+            <div className={`mb-6 border-b border-gray-200 pb-4 dark:border-white/10 ${collapsed ? 'px-0' : 'px-1'}`}>
               <div className={`flex items-center ${collapsed ? 'justify-center' : 'gap-2'}`}>
                 <div className="grid h-9 w-9 place-items-center rounded-lg bg-cyan-500/10 text-cyan-400">
                   <GraduationCap className="h-5 w-5" />
@@ -217,7 +217,7 @@ export default function Sidebar({ collapsed, mobileOpen, onClose }) {
 
                 <div className={collapsed ? 'hidden' : 'block'}>
                   <h1 className="text-xl font-display font-bold gradient-text">Amity University</h1>
-                  <p className="text-xs tracking-[0.12em] text-gray-400">{role.toUpperCase()}</p>
+                  <p className="text-xs tracking-[0.12em] text-gray-500 dark:text-gray-400">{role.toUpperCase()}</p>
                 </div>
               </div>
             </div>

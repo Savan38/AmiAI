@@ -56,17 +56,13 @@ const ensureStudentProfile = async (user, overrides = {}) => {
   });
 };
 
-const login = async ({ email, password, role }) => {
+const login = async ({ email, password }) => {
   const user = await User.findOne({ email: email.toLowerCase() });
   if (!user) throw new ApiError(401, 'Invalid email or password');
 
   const isMatch = await bcrypt.compare(password, user.password);
   if (!isMatch) throw new ApiError(401, 'Invalid email or password');
   if (!user.isActive) throw new ApiError(403, 'Account is disabled');
-
-  if (role && normalizeRole(role) !== normalizeRole(user.role)) {
-    throw new ApiError(403, 'Access denied. Please login with correct role.');
-  }
 
   await ensureStudentProfile(user);
 

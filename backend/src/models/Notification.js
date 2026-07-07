@@ -6,7 +6,7 @@ const notificationSchema = new mongoose.Schema(
     userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
     type: {
       type: String,
-      enum: ['exam', 'assignment', 'fee', 'placement', 'general', 'security', 'system'],
+      enum: ['exam', 'assignment', 'attendance', 'timetable', 'course', 'fee', 'placement', 'general', 'security', 'system'],
       default: 'general'
     },
     role: {

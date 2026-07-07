@@ -10,6 +10,15 @@ import { facultyService } from '@/services/facultyService';
 import { adminService } from '@/services/adminService';
 
 const DAY_OPTIONS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+const DURATION_OPTIONS = [
+  { label: '30 minutes', value: 30 },
+  { label: '1 hour', value: 60 },
+  { label: '1.5 hours', value: 90 },
+  { label: '2 hours', value: 120 },
+  { label: '3 hours', value: 180 }
+];
+const WORKDAY_START_MINUTES = 8 * 60;
+const WORKDAY_END_MINUTES = 18 * 60;
 
 const dayToIndex = {
   Sunday: 0,
@@ -37,6 +46,34 @@ const toDateFromSlot = (day, time) => {
   return base;
 };
 
+const toMinutes = (value) => {
+  if (!/^\d{2}:\d{2}$/.test(String(value || ''))) return null;
+  const [hours, minutes] = String(value).split(':').map(Number);
+  if (!Number.isInteger(hours) || !Number.isInteger(minutes)) return null;
+  return hours * 60 + minutes;
+};
+
+const getDurationFromSlot = (slot) => {
+  const durationValue = Number(slot?.duration);
+  if (Number.isFinite(durationValue) && durationValue > 0) return durationValue;
+  const start = toMinutes(slot?.startTime);
+  const end = toMinutes(slot?.endTime);
+  if (start === null || end === null || end <= start) return null;
+  return end - start;
+};
+
+const getDefaultStartDate = () => {
+  const base = new Date();
+  base.setSeconds(0, 0);
+  base.setHours(9, 0, 0, 0);
+  const day = base.getDay();
+  if (day === 0) base.setDate(base.getDate() + 1);
+  if (day === 6) base.setDate(base.getDate() + 2);
+  return base;
+};
+
+const toRoomKey = (room) => String(room || '').trim().toLowerCase();
+
 export function FacultyTimetablePanel({ role = 'faculty' }) {
   const [slots, setSlots] = useState([]);
   const [courses, setCourses] = useState([]);
@@ -48,11 +85,11 @@ export function FacultyTimetablePanel({ role = 'faculty' }) {
   const [payload, setPayload] = useState({
     courseId: '',
     facultyId: '',
-    day: 'Monday',
-    startTime: '09:00',
-    endTime: '10:00',
+    startDate: null,
+    duration: '',
     room: ''
   });
+  const [endTime, setEndTime] = useState(null);
 
   const isAdminView = role === 'admin' || role === 'superadmin';
 
@@ -83,17 +120,26 @@ export function FacultyTimetablePanel({ role = 'faculty' }) {
     loadData();
   }, [role]);
 
+  useEffect(() => {
+    if (payload.startDate && payload.duration) {
+      const end = new Date(payload.startDate.getTime() + Number(payload.duration) * 60000);
+      setEndTime(end);
+      return;
+    }
+    setEndTime(null);
+  }, [payload.startDate, payload.duration]);
+
   const openCreate = () => {
     const defaultCourseId = courses[0]?._id || '';
     const defaultFacultyId = facultyUsers[0]?._id || '';
+    const defaultStartDate = getDefaultStartDate();
     setMode('create');
     setActiveSlot(null);
     setPayload({
       courseId: defaultCourseId,
       facultyId: defaultFacultyId,
-      day: 'Monday',
-      startTime: '09:00',
-      endTime: '10:00',
+      startDate: defaultStartDate,
+      duration: '',
       room: ''
     });
     setError('');
@@ -101,14 +147,16 @@ export function FacultyTimetablePanel({ role = 'faculty' }) {
   };
 
   const openEditor = (slot) => {
+    const startDate = toDateFromSlot(slot.day, slot.startTime);
+    const durationValue = getDurationFromSlot(slot);
+    const durationOption = DURATION_OPTIONS.some((option) => option.value === durationValue) ? durationValue : '';
     setMode('edit');
     setActiveSlot(slot);
     setPayload({
       courseId: slot.course?._id || slot.course || '',
       facultyId: slot.faculty?._id || slot.faculty || '',
-      day: slot.day || 'Monday',
-      startTime: slot.startTime || '09:00',
-      endTime: slot.endTime || '10:00',
+      startDate,
+      duration: durationOption,
       room: slot.room || ''
     });
     setError('');
@@ -125,8 +173,12 @@ export function FacultyTimetablePanel({ role = 'faculty' }) {
     try {
       setError('');
 
-      if (!payload.day || !payload.startTime || !payload.endTime || !payload.room) {
-        setError('day, start time, end time and room are required');
+      const startDate = payload.startDate;
+      const duration = Number(payload.duration);
+      const room = String(payload.room || '').trim();
+
+      if (!startDate || !duration || !room) {
+        setError('start time, duration and room are required');
         return;
       }
 
@@ -135,32 +187,80 @@ export function FacultyTimetablePanel({ role = 'faculty' }) {
         return;
       }
 
+      const day = format(startDate, 'EEEE');
+      if (!DAY_OPTIONS.includes(day)) {
+        setError('Slots must be scheduled Monday to Friday');
+        return;
+      }
+
+      const startMinutes = startDate.getHours() * 60 + startDate.getMinutes();
+      const endMinutes = startMinutes + duration;
+      if (endMinutes <= startMinutes) {
+        setError('duration must be greater than 0');
+        return;
+      }
+      if (startMinutes < WORKDAY_START_MINUTES || endMinutes > WORKDAY_END_MINUTES) {
+        setError('Slots must fall within working hours (8:00 AM - 6:00 PM)');
+        return;
+      }
+
+      const startTime = format(startDate, 'HH:mm');
+      const roomKey = toRoomKey(room);
+      const hasConflict = slots.some((slot) => {
+        if (activeSlot?._id && String(slot._id) === String(activeSlot._id)) return false;
+        if (slot.day !== day) return false;
+        const slotStart = toMinutes(slot.startTime);
+        const slotEnd = toMinutes(slot.endTime);
+        if (slotStart === null || slotEnd === null) return false;
+        const overlaps = slotStart < endMinutes && slotEnd > startMinutes;
+        if (!overlaps) return false;
+
+        const sameRoom = roomKey && roomKey === toRoomKey(slot.room);
+        if (sameRoom) return true;
+
+        if (isAdminView) {
+          const slotFacultyId = slot.faculty?._id || slot.faculty;
+          return String(slotFacultyId) === String(payload.facultyId);
+        }
+
+        if (activeSlot?.faculty) {
+          const activeFacultyId = activeSlot.faculty?._id || activeSlot.faculty;
+          const slotFacultyId = slot.faculty?._id || slot.faculty;
+          return String(slotFacultyId) === String(activeFacultyId);
+        }
+
+        return false;
+      });
+
+      if (hasConflict) {
+        setError('Slot overlaps with an existing room or faculty booking');
+        return;
+      }
+
+      const slotPayload = {
+        day,
+        startTime,
+        duration,
+        room
+      };
+
       if (isAdminView) {
         if (mode === 'create') {
           await adminService.createTimetableSlot({
+            ...slotPayload,
             courseId: payload.courseId,
-            facultyId: payload.facultyId,
-            day: payload.day,
-            startTime: payload.startTime,
-            endTime: payload.endTime,
-            room: payload.room
+            facultyId: payload.facultyId
           });
         } else if (activeSlot?._id) {
           await adminService.updateTimetableSlot(activeSlot._id, {
+            ...slotPayload,
             courseId: payload.courseId,
-            facultyId: payload.facultyId,
-            day: payload.day,
-            startTime: payload.startTime,
-            endTime: payload.endTime,
-            room: payload.room
+            facultyId: payload.facultyId
           });
         }
       } else if (activeSlot?._id) {
         await facultyService.updateTimetableSlot(activeSlot._id, {
-          day: payload.day,
-          startTime: payload.startTime,
-          endTime: payload.endTime,
-          room: payload.room
+          ...slotPayload
         });
       }
 
@@ -224,7 +324,7 @@ export function FacultyTimetablePanel({ role = 'faculty' }) {
         </div>
       )}
 
-      {error && <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-300">{error}</div>}
+      {error && !modalOpen && <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-300">{error}</div>}
 
       {isAdminView && (
         <Card className="overflow-x-auto p-0">
@@ -297,6 +397,12 @@ export function FacultyTimetablePanel({ role = 'faculty' }) {
 
       <ActionModal open={modalOpen} onClose={closeModal} title={mode === 'create' ? 'Create Timetable Slot' : 'Update Timetable Slot'}>
         <div className="space-y-3">
+          {error && (
+            <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-300">
+              {error}
+            </div>
+          )}
+
           {isAdminView ? (
             <>
               <select
@@ -326,21 +432,36 @@ export function FacultyTimetablePanel({ role = 'faculty' }) {
           )}
 
           <DateTimePicker
-            selectsRange
-            startDate={toDateFromSlot(payload.day, payload.startTime)}
-            endDate={toDateFromSlot(payload.day, payload.endTime)}
-            placeholder="Select slot start and end"
-            onChange={({ startDate, endDate }) => {
-              if (!startDate) return;
-
+            startDate={payload.startDate}
+            placeholder="Select start date and time"
+            onChange={({ startDate }) => {
               setPayload((prev) => ({
                 ...prev,
-                day: format(startDate, 'EEEE'),
-                startTime: format(startDate, 'HH:mm'),
-                endTime: format(endDate || startDate, 'HH:mm')
+                startDate: startDate || null
               }));
             }}
           />
+
+          <select
+            className="h-10 w-full rounded-lg border border-white/10 bg-[#0b152a] px-3 text-sm"
+            value={payload.duration}
+            onChange={(e) => {
+              const value = e.target.value ? Number(e.target.value) : '';
+              setPayload((prev) => ({
+                ...prev,
+                duration: value
+              }));
+            }}
+          >
+            <option value="">Select Duration</option>
+            {DURATION_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>{option.label}</option>
+            ))}
+          </select>
+
+          <div className="rounded-lg border border-white/10 bg-[#0b152a] px-3 py-2 text-sm text-gray-200">
+            End Time: {endTime ? format(endTime, 'hh:mm a') : '--'}
+          </div>
 
           <input className="h-10 w-full rounded-lg border border-white/10 bg-[#0b152a] px-3 text-sm" placeholder="Room" value={payload.room} onChange={(e) => setPayload((prev) => ({ ...prev, room: e.target.value }))} />
 

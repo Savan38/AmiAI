@@ -2,14 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import dynamic from 'next/dynamic';
 
 import AttendanceCard from '@/components/student-attendance/AttendanceCard';
 import OverallAttendance from '@/components/student-attendance/OverallAttendance';
 import { attendanceService } from '@/services/attendanceService';
 import { useAuth } from '@/hooks/useAuth';
-
-const ChatbotWidget = dynamic(() => import('@/components/student-attendance/ChatbotWidget'), { ssr: false });
 
 export default function StudentAttendancePage() {
   const { user, loading, isAuthenticated } = useAuth();
@@ -95,8 +92,6 @@ export default function StudentAttendancePage() {
           </section>
         </>
       )}
-
-      <ChatbotWidget />
     </>
   );
 }

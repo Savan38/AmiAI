@@ -1,0 +1,4 @@
+_id,type,status,title,details,requestedBy,__v,createdAt,updatedAt,reviewNote,reviewedBy
+69deb23d760b4af76ba233c1,faculty_registration,pending,Faculty Registration: Dr. Nisha Rao,Department: Computer Science,69de9239e036645d5a6abb8b,0,2026-04-14T21:31:41.778Z,2026-04-14T21:31:41.778Z,,
+69deb23d760b4af76ba233c2,course_creation,approved,New Course Proposal: AI Ethics,Credits: 3 • Semester: 6,69de9239e036645d5a6abb8b,0,2026-04-14T21:31:41.779Z,2026-04-14T21:37:16.498Z,,69de9239e036645d5a6abb8b
+69deb23d760b4af76ba233c3,exam_schedule,rejected,Exam Schedule Change Request,CS302 shifted to next week,69de9239e036645d5a6abb8b,0,2026-04-14T21:31:41.779Z,2026-04-14T21:37:57.351Z,,69de9239e036645d5a6abb8b

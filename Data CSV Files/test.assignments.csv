@@ -1,0 +1,3 @@
+_id,courseId,title,description,dueDate,uploadedBy,fileUrl,status,createdAt,updatedAt,__v
+69e7c7f6dc72778120bed94a,69e68d2252613ae9d7695344,MCA LAB ASSIGNMENT,Q1. what is computer network?,2026-05-09T10:30:00.000Z,69de9239e036645d5a6abb8b,,pending,2026-04-21T18:54:46.959Z,2026-04-21T18:54:46.959Z,0
+69f24f2d1a90cbd6d2ffc3a6,69e68d2252613ae9d7695344,MCA LAB,Q-1 Explain Inheritance.\r\nQ-2 Write a program of Inheritance,2026-04-30T21:00:00.000Z,69de92dfe036645d5a6abb90,,pending,2026-04-29T18:34:21.586Z,2026-04-29T18:34:21.586Z,0

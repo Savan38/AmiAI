@@ -18,7 +18,7 @@ const asyncHandler = require('../utils/asyncHandler');
 const ApiError = require('../utils/ApiError');
 const { logAudit } = require('../utils/audit');
 const timetableService = require('../services/timetableService');
-const { sendNotification: sendRealtimeNotification } = require('../services/notificationService');
+const { safeNotify } = require('../utils/notify');
 const { normalizeRole, isAllowedRole } = require('../constants/roles');
 
 const permissionMatrix = {
@@ -38,6 +38,21 @@ const permissionMatrix = {
   ],
   faculty: ['courses.read', 'attendance.write', 'exams.write', 'results.write'],
   student: ['courses.read']
+};
+
+const getStudentUserIdsByAcademicScope = async ({ department, semester }) => {
+  const normalizedDepartment = String(department || '').trim();
+  const normalizedSemester = Number(semester);
+  if (!normalizedDepartment || !Number.isInteger(normalizedSemester)) return [];
+
+  const users = await User.find({
+    role: 'student',
+    department: normalizedDepartment,
+    semester: normalizedSemester,
+    isActive: true
+  }).select('_id').lean();
+
+  return users.map((user) => String(user._id));
 };
 
 const getDashboard = asyncHandler(async (req, res) => {
@@ -485,6 +500,19 @@ const createCourse = asyncHandler(async (req, res) => {
     metadata: { courseId: course._id }
   });
 
+  const targetUsers = await getStudentUserIdsByAcademicScope({
+    department: normalizedDepartment,
+    semester: normalizedSemester
+  });
+  await safeNotify({
+    app: req.app,
+    users: targetUsers,
+    title: 'New Course Added',
+    message: `${normalizedCode} - ${normalizedTitle} has been added for Semester ${normalizedSemester}.`,
+    type: 'course',
+    role: 'student'
+  });
+
   res.status(201).json({ success: true, data: course });
 });
 
@@ -654,6 +682,27 @@ const createTimetableSlot = asyncHandler(async (req, res) => {
     metadata: { slotId: String(data._id) }
   });
 
+  const targetUsers = await getStudentUserIdsByAcademicScope({
+    department: data?.course?.department,
+    semester: data?.course?.semester
+  });
+  await safeNotify({
+    app: req.app,
+    users: targetUsers,
+    title: 'New Class Scheduled',
+    message: `${data?.course?.code || 'Course'}: ${data?.day} ${data?.startTime}-${data?.endTime} in ${data?.room}.`,
+    type: 'timetable',
+    role: 'student'
+  });
+  await safeNotify({
+    app: req.app,
+    users: data?.faculty?._id ? [String(data.faculty._id)] : [],
+    title: 'Timetable Assigned',
+    message: `${data?.course?.code || 'Course'}: ${data?.day} ${data?.startTime}-${data?.endTime} in ${data?.room}.`,
+    type: 'timetable',
+    role: 'faculty'
+  });
+
   res.status(201).json({ success: true, data });
 });
 
@@ -675,6 +724,27 @@ const updateTimetableSlot = asyncHandler(async (req, res) => {
     action: 'update_timetable_slot',
     module: 'timetable',
     metadata: { slotId: req.params.id }
+  });
+
+  const targetUsers = await getStudentUserIdsByAcademicScope({
+    department: data?.course?.department,
+    semester: data?.course?.semester
+  });
+  await safeNotify({
+    app: req.app,
+    users: targetUsers,
+    title: 'Class Schedule Updated',
+    message: `${data?.course?.code || 'Course'}: ${data?.day} ${data?.startTime}-${data?.endTime} in ${data?.room}.`,
+    type: 'timetable',
+    role: 'student'
+  });
+  await safeNotify({
+    app: req.app,
+    users: data?.faculty?._id ? [String(data.faculty._id)] : [],
+    title: 'Timetable Updated',
+    message: `${data?.course?.code || 'Course'}: ${data?.day} ${data?.startTime}-${data?.endTime} in ${data?.room}.`,
+    type: 'timetable',
+    role: 'faculty'
   });
 
   res.json({ success: true, data });
@@ -793,6 +863,20 @@ const createExam = asyncHandler(async (req, res) => {
     metadata: { examId: exam._id }
   });
 
+  const course = await Course.findById(courseId).select('department semester code').lean();
+  const targetUsers = await getStudentUserIdsByAcademicScope({
+    department: course?.department,
+    semester: course?.semester
+  });
+  await safeNotify({
+    app: req.app,
+    users: targetUsers,
+    title: 'New Exam Scheduled',
+    message: `${course?.code || 'Course'} exam scheduled on ${new Date(exam.date).toLocaleString()} in ${exam.room}.`,
+    type: 'exam',
+    role: 'student'
+  });
+
   res.status(201).json({ success: true, data: exam });
 });
 
@@ -821,6 +905,20 @@ const updateExam = asyncHandler(async (req, res) => {
     action: 'update_exam',
     module: 'exams',
     metadata: { examId: id }
+  });
+
+  const course = await Course.findById(updated.courseId).select('department semester code').lean();
+  const targetUsers = await getStudentUserIdsByAcademicScope({
+    department: course?.department,
+    semester: course?.semester
+  });
+  await safeNotify({
+    app: req.app,
+    users: targetUsers,
+    title: 'Exam Schedule Updated',
+    message: `${course?.code || 'Course'} exam updated to ${new Date(updated.date).toLocaleString()} in ${updated.room}.`,
+    type: 'exam',
+    role: 'student'
   });
 
   res.json({ success: true, data: updated });

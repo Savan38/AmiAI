@@ -1,17 +1,35 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Bell, Menu, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 
 import { useAuth } from '@/hooks/useAuth';
+import { useNotification } from '@/context/NotificationContext';
 import { facultyService } from '@/services/facultyService';
+import { notificationService } from '@/services/notificationService';
+import ThemeToggle from '@/components/ThemeToggle';
 
 export default function Topbar({ onMenuClick, collapsed, onCollapseToggle }) {
   const router = useRouter();
   const { user, logout } = useAuth();
+  const { unreadCount, setInitialUnreadCount } = useNotification();
   const [searchText, setSearchText] = useState('');
   const [profileOpen, setProfileOpen] = useState(false);
+
+  // Load initial unread count
+  useEffect(() => {
+    if (!user?.id) return;
+
+    notificationService
+      .getMyNotifications({ limit: 1 })
+      .then((result) => {
+        if (result.meta?.unreadCount !== undefined) {
+          setInitialUnreadCount(result.meta.unreadCount);
+        }
+      })
+      .catch(() => {});
+  }, [user?.id, setInitialUnreadCount]);
 
   const onSearchKeyDown = async (event) => {
     if (event.key !== 'Enter') return;
@@ -41,12 +59,16 @@ export default function Topbar({ onMenuClick, collapsed, onCollapseToggle }) {
     }
   };
 
+  const handleNotificationClick = () => {
+    router.push(`/${user?.role || 'student'}/notifications`);
+  };
+
   return (
     <header className="sticky top-0 z-20 flex h-[70px] min-w-0 items-center justify-between border-b border-border bg-card/70 px-6 backdrop-blur-sm">
       <div className="flex min-w-0 items-center gap-3">
         <button
           suppressHydrationWarning
-          className="grid h-9 w-9 place-items-center rounded-lg border border-border bg-[#111a2d] text-gray-200 lg:hidden"
+          className="grid h-9 w-9 place-items-center rounded-lg border border-border bg-white text-slate-900 dark:bg-[#111a2d] dark:text-gray-200 lg:hidden"
           onClick={onMenuClick}
         >
           <Menu size={16} />
@@ -54,7 +76,7 @@ export default function Topbar({ onMenuClick, collapsed, onCollapseToggle }) {
 
         <button
           suppressHydrationWarning
-          className="hidden h-9 w-9 place-items-center rounded-lg border border-border bg-[#111a2d] text-gray-200 transition-colors hover:bg-white/5 lg:grid"
+          className="hidden h-9 w-9 place-items-center rounded-lg border border-border bg-white text-slate-900 transition-colors hover:bg-gray-100 dark:bg-[#111a2d] dark:text-gray-200 dark:hover:bg-white/5 lg:grid"
           onClick={onCollapseToggle}
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
@@ -68,16 +90,27 @@ export default function Topbar({ onMenuClick, collapsed, onCollapseToggle }) {
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
             onKeyDown={onSearchKeyDown}
-            className="h-9 w-64 rounded-lg border border-border bg-[#10192b] px-3 text-sm text-gray-200 outline-none placeholder:text-gray-500"
+            className="h-9 w-64 rounded-lg border border-border bg-white px-3 text-sm text-slate-900 outline-none placeholder:text-gray-500 dark:bg-[#10192b] dark:text-gray-200"
           />
         </div>
       </div>
 
       <div className="flex min-w-0 items-center gap-3">
-        <button suppressHydrationWarning className="relative grid h-9 w-9 place-items-center rounded-lg border border-border bg-[#111a2d] text-gray-200">
+        <button
+          suppressHydrationWarning
+          onClick={handleNotificationClick}
+          className="relative grid h-9 w-9 place-items-center rounded-lg border border-border bg-white text-slate-900 transition-colors hover:bg-gray-100 dark:bg-[#111a2d] dark:text-gray-200 dark:hover:bg-white/5"
+          aria-label="View notifications"
+        >
           <Bell size={16} />
-          <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-primary" />
+          {unreadCount > 0 && (
+            <span className="absolute -top-1 -right-1 flex items-center justify-center h-5 w-5 rounded-full bg-cyan-500 text-white text-xs font-bold">
+              {unreadCount > 99 ? '99+' : unreadCount}
+            </span>
+          )}
         </button>
+
+        <ThemeToggle />
 
         <div className="relative min-w-0 text-right">
           <button suppressHydrationWarning className="min-w-0 text-right" onClick={() => setProfileOpen((prev) => !prev)}>

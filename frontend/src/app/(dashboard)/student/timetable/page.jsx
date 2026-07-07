@@ -2,14 +2,11 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import dynamic from 'next/dynamic';
 
 import { Card } from '@/components/ui/Card';
 import { useAuth } from '@/hooks/useAuth';
 import { timetableService } from '@/services/timetableService';
 import { normalizeStudentTimetable, groupStudentTimetableByDay } from '@/utils/normalizeStudentTimetable';
-
-const ChatbotWidget = dynamic(() => import('@/components/student-timetable/ChatbotWidget'), { ssr: false });
 const FACULTY_DAY_ORDER = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 
 export default function StudentTimetablePage() {
@@ -134,8 +131,6 @@ export default function StudentTimetablePage() {
       {!fetching && !error && rows.length === 0 && (
         <div className="rounded-2xl border border-white/10 bg-[#020617] p-5 text-sm text-gray-400 shadow-sm">No timetable available.</div>
       )}
-
-      <ChatbotWidget />
     </>
   );
 }

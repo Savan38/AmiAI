@@ -94,6 +94,10 @@ export function NotificationsPanel({ role }) {
     if (!socket) return;
 
     const onRealtimeNotification = (item) => {
+      console.log('New Notification:', item);
+      if (!item?._id) {
+        return;
+      }
       setList((prev) => {
         const exists = prev.some((row) => row.id && item?._id && row.id === item._id);
         if (exists) return prev;
@@ -112,10 +116,12 @@ export function NotificationsPanel({ role }) {
       });
     };
 
+    socket.on('notification', onRealtimeNotification);
     socket.on('notification:new', onRealtimeNotification);
     socket.on('notification:role', onRealtimeNotification);
 
     return () => {
+      socket.off('notification', onRealtimeNotification);
       socket.off('notification:new', onRealtimeNotification);
       socket.off('notification:role', onRealtimeNotification);
     };

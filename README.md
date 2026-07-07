@@ -1,6 +1,6 @@
 # Amity University - University Management System
 
-Production-oriented monorepo for a university management platform with role-based dashboards, secure authentication, real-time notifications, and an AI Campus Assistant.
+Production-oriented monorepo for a university management platform with role-based dashboards, secure authentication, real-time notifications, and AMI Copilot.
 
 ## Tech Stack
 
@@ -87,7 +87,7 @@ Socket.io channels:
 
 ## Chatbot
 
-Campus Assistant flow:
+AMI Copilot flow:
 
 1. User message -> intent detection
 2. Intent -> role/data scoped query

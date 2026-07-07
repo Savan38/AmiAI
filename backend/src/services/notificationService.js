@@ -4,6 +4,26 @@ const { getIO } = require('../sockets');
 const { normalizeRole, isAllowedRole } = require('../constants/roles');
 
 const DEFAULT_DEDUPE_WINDOW_MS = 60 * 1000;
+const VALID_TYPES = new Set(['exam', 'assignment', 'attendance', 'timetable', 'course', 'fee', 'placement', 'general', 'security', 'system']);
+const TYPE_LABELS = {
+  exam: 'EXAM',
+  assignment: 'ASSIGNMENT',
+  attendance: 'ATTENDANCE',
+  timetable: 'TIMETABLE',
+  course: 'COURSE',
+  fee: 'FEES',
+  placement: 'SYSTEM',
+  security: 'SYSTEM',
+  system: 'SYSTEM',
+  general: 'SYSTEM'
+};
+
+const normalizeType = (type) => {
+  const raw = String(type || '').trim().toLowerCase();
+  if (!raw) return 'general';
+  if (raw === 'fees') return 'fee';
+  return VALID_TYPES.has(raw) ? raw : 'general';
+};
 
 const resolveIO = (app) => {
   const ioFromApp = app?.get ? app.get('io') : null;
@@ -48,6 +68,17 @@ const filterOutRecentDuplicates = async ({ userIds, title, message, type, dedupe
 
 const emitRealtime = (io, notification) => {
   if (!io) return;
+
+  const structuredPayload = {
+    id: String(notification._id || ''),
+    type: TYPE_LABELS[String(notification.type || 'general').toLowerCase()] || 'SYSTEM',
+    role: notification.role ? String(notification.role).toUpperCase() : '',
+    title: notification.title,
+    message: notification.message,
+    timestamp: notification.createdAt || new Date()
+  };
+
+  io.to(`user:${String(notification.userId)}`).emit('notification', structuredPayload);
   io.to(`user:${String(notification.userId)}`).emit('notification:new', notification);
   if (notification.role) {
     io.to(`role:${String(notification.role)}`).emit('notification:role', notification);
@@ -69,6 +100,7 @@ const sendNotification = async ({
   }
 
   const normalizedRole = normalizeRole(role);
+  const normalizedType = normalizeType(type);
   const roleUsers = normalizedRole ? await resolveUserIdsForRole(normalizedRole) : [];
   const targetUsers = sanitizeUserIds([...users, ...roleUsers]);
   if (!targetUsers.length) return [];
@@ -77,7 +109,7 @@ const sendNotification = async ({
     userIds: targetUsers,
     title,
     message,
-    type,
+    type: normalizedType,
     dedupeWindowMs
   });
 
@@ -87,7 +119,7 @@ const sendNotification = async ({
     userId,
     title,
     message,
-    type,
+    type: normalizedType,
     role: normalizedRole && isAllowedRole(normalizedRole) ? normalizedRole : undefined,
     read: Boolean(read)
   }));

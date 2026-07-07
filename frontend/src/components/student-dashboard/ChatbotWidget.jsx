@@ -1,18 +1,22 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { MessageCircle, Send, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Send } from 'lucide-react';
 
 import { chatService } from '@/services/chatService';
+import AIChatbotButton from '@/components/AIChatbotButton';
+import ChatbotMessage from '@/components/ChatbotMessage';
+import { BOT_NAME, WELCOME_MESSAGE } from '@/utils/chatbotConstants';
 
 export default function ChatbotWidget() {
   const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState('');
   const [messages, setMessages] = useState([
-    { sender: 'assistant', text: 'Hi, I am your Campus Assistant. Ask anything related to your academics.' }
+    { sender: 'assistant', text: WELCOME_MESSAGE }
   ]);
   const [sending, setSending] = useState(false);
+  const inputRef = useRef(null);
 
   useEffect(() => {
     setMounted(true);
@@ -38,20 +42,57 @@ export default function ChatbotWidget() {
     }
   };
 
+  const handleReminderAction = async (action, reminderText) => {
+    if (!reminderText) return;
+
+    if (action === 'copy') {
+      try {
+        if (navigator?.clipboard?.writeText) {
+          await navigator.clipboard.writeText(reminderText);
+          return;
+        }
+      } catch {
+        // fall through
+      }
+
+      const textarea = document.createElement('textarea');
+      textarea.value = reminderText;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      try {
+        document.execCommand('copy');
+      } catch {
+        // ignore
+      } finally {
+        document.body.removeChild(textarea);
+      }
+      return;
+    }
+
+    if (action === 'email') {
+      const subject = encodeURIComponent('Reminder');
+      const body = encodeURIComponent(reminderText);
+      window.location.href = `mailto:?subject=${subject}&body=${body}`;
+      return;
+    }
+
+    if (action === 'schedule') {
+      setMessage('Schedule ');
+      requestAnimationFrame(() => inputRef.current?.focus());
+    }
+  };
+
   return (
     <>
-      <button
-        suppressHydrationWarning
-        className="fixed bottom-6 right-6 z-40 grid h-14 w-14 place-items-center rounded-full bg-primary text-[#052321] shadow-[0_0_28px_-5px_rgba(30,203,186,0.45)] transition-transform hover:scale-105"
-        onClick={() => setOpen((v) => !v)}
-      >
-        {open ? <X size={22} /> : <MessageCircle size={22} />}
-      </button>
+      <AIChatbotButton onClick={() => setOpen((v) => !v)} isOpen={open} />
 
       {open && (
         <div className="fixed bottom-24 right-6 z-40 flex h-[500px] w-[360px] flex-col rounded-lg border border-border bg-card shadow-[0_24px_60px_-18px_rgba(0,0,0,0.8)]">
           <div className="border-b border-border px-4 py-3">
-            <p className="font-display text-base font-semibold text-foreground">Campus Assistant</p>
+            <p className="font-display text-base font-semibold text-foreground">{BOT_NAME}</p>
           </div>
 
           <div className="flex-1 space-y-2 overflow-y-auto px-3 py-3">
@@ -64,13 +105,14 @@ export default function ChatbotWidget() {
                     : 'bg-[#111a2d] text-gray-200'
                 }`}
               >
-                {item.text}
+                <ChatbotMessage content={item.text} onAction={handleReminderAction} />
               </div>
             ))}
           </div>
 
           <div className="flex gap-2 border-t border-border p-3">
             <input
+              ref={inputRef}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               onKeyDown={(e) => {

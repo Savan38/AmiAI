@@ -17,6 +17,7 @@ const attendanceSyncService = require('../services/attendanceSyncService');
 const resultSyncService = require('../services/resultSyncService');
 const timetableService = require('../services/timetableService');
 const { sendNotification: sendRealtimeNotification } = require('../services/notificationService');
+const { safeNotify } = require('../utils/notify');
 
 const getCourseStudentUserIds = async (courseId) => {
   const enrolled = await CourseStudent.find({ courseId }).select('studentId').lean();
@@ -276,6 +277,16 @@ const markAttendance = asyncHandler(async (req, res) => {
       app: req.app
     });
 
+    const targetUsers = await getCourseStudentUserIds(courseId);
+    await safeNotify({
+      app: req.app,
+      users: targetUsers,
+      title: 'Attendance Marked',
+      message: `Attendance has been marked for ${new Date(date).toLocaleDateString()}.`,
+      type: 'attendance',
+      role: 'student'
+    });
+
     res.status(201).json({ success: true, message: 'Attendance marked successfully', data });
   } catch (err) {
     console.error('ATTENDANCE ERROR:', err);
@@ -312,6 +323,23 @@ const updateFacultyTimetableSlot = asyncHandler(async (req, res) => {
     slotId: req.params.id,
     payload: req.body
   });
+
+  const targetUsers = await User.find({
+    role: 'student',
+    department: String(data?.course?.department || '').trim(),
+    semester: Number(data?.course?.semester),
+    isActive: true
+  }).select('_id').lean();
+
+  await safeNotify({
+    app: req.app,
+    users: targetUsers.map((user) => String(user._id)),
+    title: 'Class Schedule Updated',
+    message: `${data?.course?.code || 'Course'}: ${data?.day} ${data?.startTime}-${data?.endTime} in ${data?.room}.`,
+    type: 'timetable',
+    role: 'student'
+  });
+
   res.json({ success: true, data });
 });
 
@@ -519,6 +547,16 @@ const createExam = asyncHandler(async (req, res) => {
     status: 'upcoming'
   });
 
+  const targetUsers = await getCourseStudentUserIds(courseId);
+  await safeNotify({
+    app: req.app,
+    users: targetUsers,
+    title: 'New Exam Scheduled',
+    message: `${title} is scheduled on ${new Date(date).toLocaleString()} in ${room}.`,
+    type: 'exam',
+    role: 'student'
+  });
+
   res.status(201).json({ success: true, data: exam });
 });
 
@@ -549,6 +587,16 @@ const updateExam = asyncHandler(async (req, res) => {
     },
     { new: true }
   );
+
+  const targetUsers = await getCourseStudentUserIds(updated.courseId);
+  await safeNotify({
+    app: req.app,
+    users: targetUsers,
+    title: 'Exam Schedule Updated',
+    message: `${updated.name} is now set to ${new Date(updated.date).toLocaleString()} in ${updated.room}.`,
+    type: 'exam',
+    role: 'student'
+  });
 
   res.json({ success: true, data: updated });
 });

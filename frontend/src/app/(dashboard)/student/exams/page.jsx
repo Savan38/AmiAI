@@ -2,14 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import dynamic from 'next/dynamic';
 
 import ExamCard from '@/components/student-exams/ExamCard';
 import { formatExamRows } from '@/components/student-exams/examUtils';
 import { useAuth } from '@/hooks/useAuth';
 import { examService } from '@/services/examService';
-
-const ChatbotWidget = dynamic(() => import('@/components/student-dashboard/ChatbotWidget'), { ssr: false });
 
 export default function StudentExamsPage() {
   const { user, loading, isAuthenticated } = useAuth();
@@ -91,8 +88,6 @@ export default function StudentExamsPage() {
           )}
         </section>
       )}
-
-      <ChatbotWidget />
     </>
   );
 }

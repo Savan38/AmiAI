@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import dynamic from 'next/dynamic';
 import { ArrowUpRight, CalendarCheck, BookOpen, FileText, Clock3, CreditCard } from 'lucide-react';
 
 import StatCard from '@/components/student-dashboard/StatCard';
@@ -10,8 +9,6 @@ import ProgressBar from '@/components/student-dashboard/ProgressBar';
 import NotificationItem from '@/components/student-dashboard/NotificationItem';
 import { useAuth } from '@/hooks/useAuth';
 import { studentService } from '@/services/studentService';
-
-const ChatbotWidget = dynamic(() => import('@/components/student-dashboard/ChatbotWidget'), { ssr: false });
 
 const formatCurrency = (amount) =>
   new Intl.NumberFormat('en-IN', {
@@ -194,8 +191,6 @@ export default function StudentDashboardPage() {
           </section>
         </>
       )}
-
-      <ChatbotWidget />
     </>
   );
 }

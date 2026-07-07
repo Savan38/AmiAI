@@ -188,7 +188,7 @@ const markAttendance = async ({ actor, payload, app }) => {
 
   await createBulkNotifications(app, userIds, 'Attendance marked for your course.', {
     title: 'Attendance Marked',
-    type: 'system'
+    type: 'attendance'
   });
 
   await logAudit({

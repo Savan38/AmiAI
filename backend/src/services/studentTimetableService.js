@@ -9,7 +9,8 @@ const toRawRecord = (slot) => ({
   facultyId: String(slot?.faculty?._id || ''),
   day: slot?.day || '',
   startTime: slot?.startTime || '',
-  endTime: slot?.endTime || ''
+  endTime: slot?.endTime || '',
+  duration: slot?.duration ?? null
 });
 
 const getStudentTimetable = async (student) => {
@@ -35,6 +36,7 @@ const getStudentTimetable = async (student) => {
     day: slot.day,
     startTime: slot.startTime,
     endTime: slot.endTime,
+    duration: slot.duration ?? null,
     schedule: `${String(slot.day || '').slice(0, 3)} ${slot.startTime}-${slot.endTime}`,
     room: slot.room || 'TBA',
     facultyId: String(slot.faculty?._id || ''),

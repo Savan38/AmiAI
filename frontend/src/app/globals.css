@@ -5,6 +5,22 @@
 @tailwind utilities;
 
 :root {
+  --background: 0 0% 100%;
+  --foreground: 222 47% 10%;
+  --card: 210 20% 96%;
+  --primary: 174 72% 50%;
+  --secondary: 210 16% 92%;
+  --muted: 210 16% 94%;
+  --border: 214 20% 85%;
+  --success: 152 60% 40%;
+  --warning: 38 92% 50%;
+  --info: 210 80% 50%;
+  --destructive: 0 72% 50%;
+  --font-display: 'Space Grotesk';
+  --font-body: 'Inter';
+}
+
+.dark {
   --background: 222 47% 6%;
   --foreground: 210 40% 95%;
   --card: 222 44% 9%;
@@ -16,8 +32,6 @@
   --warning: 38 92% 55%;
   --info: 210 80% 55%;
   --destructive: 0 72% 55%;
-  --font-display: 'Space Grotesk';
-  --font-body: 'Inter';
 }
 
 * {
@@ -147,4 +161,50 @@ h6 {
 
 .saas-datepicker-calendar .react-datepicker__time-list {
   background: #0b152a;
+}
+
+/* Notification Animations */
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+
+@keyframes shrink {
+  from {
+    width: 100%;
+  }
+  to {
+    width: 0%;
+  }
+}
+
+@layer utilities {
+  .animate-slideIn {
+    animation: slideIn 300ms ease-out;
+  }
+
+  .animate-fadeOut {
+    animation: fadeOut 300ms ease-in;
+  }
+
+  .animate-shrink {
+    animation: shrink 10s linear;
+  }
 }

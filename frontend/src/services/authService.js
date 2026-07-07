@@ -1,8 +1,8 @@
 import { api } from './api';
 
 export const authService = {
-  login: async (email, password, role) => {
-    const payload = { email, password, ...(role ? { role: String(role).toLowerCase() } : {}) };
+  login: async (email, password) => {
+    const payload = { email, password };
     const { data } = await api.post('/auth/login', payload);
     const accessToken = data?.data?.accessToken;
     if (typeof window !== 'undefined') {

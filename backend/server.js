@@ -23,3 +23,12 @@ connectDB()
     console.error('Failed to start server:', err.message);
     process.exit(1);
   });
+
+// Global error handlers to avoid silent crashes
+process.on('uncaughtException', (err) => {
+  console.error('Uncaught Exception:', err && err.stack ? err.stack : err);
+});
+
+process.on('unhandledRejection', (reason) => {
+  console.error('Unhandled Rejection:', reason && reason.stack ? reason.stack : reason);
+});

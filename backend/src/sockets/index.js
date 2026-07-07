@@ -54,12 +54,32 @@ const initSocket = (httpServer, corsOrigin) => {
     if (userId) socket.join(`user:${userId}`);
     if (role) socket.join(`role:${role}`);
 
+    socket.emit('notification', {
+      type: 'SYSTEM',
+      role: String(role || '').toUpperCase(),
+      title: 'Realtime Connected',
+      message: 'Live notifications are active for your account.',
+      timestamp: new Date()
+    });
+
     socket.on('join:user', (userId) => {
       if (!userId || String(userId) !== String(socket.data?.user?.id)) return;
       socket.join(`user:${String(userId)}`);
     });
 
+    // Backward-compatible alias used by some clients.
+    socket.on('joinRoom', (roomUserId) => {
+      if (!roomUserId || String(roomUserId) !== String(socket.data?.user?.id)) return;
+      socket.join(`user:${String(roomUserId)}`);
+    });
+
     socket.on('join:role', (role) => {
+      const normalizedRole = normalizeRole(role);
+      if (!normalizedRole || normalizedRole !== socket.data?.user?.role) return;
+      socket.join(`role:${normalizedRole}`);
+    });
+
+    socket.on('joinRole', (role) => {
       const normalizedRole = normalizeRole(role);
       if (!normalizedRole || normalizedRole !== socket.data?.user?.role) return;
       socket.join(`role:${normalizedRole}`);

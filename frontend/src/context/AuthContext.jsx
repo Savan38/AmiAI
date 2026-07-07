@@ -4,8 +4,26 @@ import { createContext, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { authService } from '@/services/authService';
+import { getRoleFromAccessToken } from '@/utils/rbac';
 
 export const AuthContext = createContext(null);
+
+const decodeAccessTokenUser = (token) => {
+  if (!token) return null;
+
+  try {
+    const parts = String(token).split('.');
+    if (parts.length < 2) return null;
+
+    const payload = JSON.parse(atob(parts[1]));
+    return {
+      id: payload.id || payload.sub || payload.userId || '',
+      role: getRoleFromAccessToken(token)
+    };
+  } catch {
+    return null;
+  }
+};
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -34,10 +52,23 @@ export function AuthProvider({ children }) {
       .finally(() => setLoading(false));
   }, []);
 
-  const login = async (email, password, role) => {
-    const result = await authService.login(email, password, role);
-    setUser(result.user);
-    router.push(`/${result.user.role}/dashboard`);
+  const login = async (email, password) => {
+    const result = await authService.login(email, password);
+    const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null;
+    const decoded = decodeAccessTokenUser(token);
+    const role = decoded?.role || result?.user?.role;
+    const nextUser = {
+      ...(result?.user || {}),
+      id: result?.user?.id || decoded?.id || '',
+      role: role || ''
+    };
+
+    setUser(nextUser);
+    if (nextUser.role) {
+      router.push(`/${nextUser.role}/dashboard`);
+      return;
+    }
+    router.push('/unauthorized');
   };
 
   const logout = async () => {
